@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17364b">
+<title>د ماشینونو مدیریت</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f5;font-family:Arial;color:#222}
+header{background:#17364b;color:white;text-align:center;padding:20px}
+header h2{color:#ffb52e}
+nav{display:flex;flex-wrap:wrap;background:#243e52}
+nav button{flex:1;min-width:75px;padding:13px 5px;background:none;border:0;color:white}
+nav button.active{background:#efa522;color:#111}
+main{max-width:950px;margin:auto;padding:12px}
+.page{display:none}.page.active{display:block}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px}
+h3{color:#d68b16}
+label{display:block;font-weight:bold;margin-top:10px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #bbb;border-radius:7px;font-size:16px}
+.btn{background:#efa522;border:0;padding:12px 17px;border-radius:7px;margin:4px;cursor:pointer}
+.red{background:#c33;color:white}.green{background:#218653;color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#203b50;color:white;padding:15px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:21px;margin-top:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:450px}
+td,th{border:1px solid #ddd;padding:9px;text-align:center}
+th{background:#203b50;color:white}small{color:#666}
+</style>
+</head>
+<body>
+<header><h2>🚜 د ماشینونو مدیریت</h2><p>د ساختماني شرکت د کار او حساب دفتر</p></header>
+<nav>
+<button class="active" onclick="page('home',this)">کور</button>
+<button onclick="page('machines',this)">ماشینونه</button>
+<button onclick="page('work',this)">ورځنی کار</button>
+<button onclick="page('fuel',this)">ډیزل</button>
+<button onclick="page('repair',this)">ترمیم</button>
+<button onclick="page('report',this)">راپور</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="card"><h3>زما د شرکت معلومات</h3><div class="stats">
+<div class="stat">ټول ماشینونه<strong id="mc">0</strong></div>
+<div class="stat">کاري ساعتونه<strong id="hh">0</strong></div>
+<div class="stat">عاید په ډالر<strong id="ud">$0</strong></div>
+<div class="stat">عاید په افغانۍ<strong id="ad">0 AFN</strong></div>
+</div></div>
+<div class="card"><h3>د معلوماتو ساتنه</h3>
+<button class="btn green" onclick="backup()">بیک‌اپ واخله</button>
+<label class="btn">بیک‌اپ بېرته داخل کړه<input type="file" accept=".json,application/json" onchange="restore(event)" hidden></label>
+</div></section>
+<section id="machines" class="page">
+<div class="card"><h3>نوی ماشین ثبت کړه</h3><form id="mf">
+<label>د ماشین نوم</label><input name="name" placeholder="دووسان اکسکاوېټر" required>
+<label>ماډل</label><input name="model" placeholder="۲۲۵">
+<label>د ماشین نمبر</label><input name="number" placeholder="EX-001">
+<label>د مالک نوم</label><input name="owner">
+<button class="btn">ماشین ثبت کړه</button></form></div>
+<div class="card"><h3>زما ماشینونه</h3><div class="scroll"><table><thead><tr><th>نوم</th><th>ماډل</th><th>نمبر</th><th>حذف</th></tr></thead><tbody id="ml"></tbody></table></div></div>
+</section>
+<section id="work" class="page">
+<div class="card"><h3>د ورځني کار ثبت</h3><form id="wf">
+<label>ماشین</label><select name="machine" class="machines" required></select>
+<label>نېټه</label><input name="date" type="date" required>
+<label>د پیل وخت</label><input name="start" type="time" required>
+<label>د پای وخت</label><input name="end" type="time" required>
+<label>د ساعت قیمت</label><input name="rate" type="number" min="0" step="any" required>
+<label>پیسې</label><select name="currency"><option value="USD">ډالر ($)</option><option value="AFN">افغانۍ</option></select>
+<label>د کار ځای</label><input name="place"><button class="btn">کار ثبت کړه</button>
+</form></div>
+<div class="card"><h3>د کار ریکارډ</h3><div class="scroll"><table><thead><tr><th>ماشین</th><th>نېټه</th><th>ساعتونه</th><th>عاید</th><th>حذف</th></tr></thead><tbody id="wl"></tbody></table></div></div>
+</section>
+<section id="fuel" class="page">
+<div class="card"><h3>د ډیزلو ثبت</h3><form id="ff">
+<label>ماشین</label><select name="machine" class="machines" required></select>
+<label>نېټه</label><input name="date" type="date" required>
+<label>د ډیزلو لیتر</label><input name="liters" type="number" min="0" step=".1" required>
+<label>د یوه لیتر قیمت</label><input name="price" type="number" min="0" step="any" required>
+<label>پیسې</label><select name="currency"><option value="USD">ډالر ($)</option><option value="AFN">افغانۍ</option></select>
+<button class="btn">ډیزل ثبت کړه</button></form></div>
+<div class="card"><h3>د ډیزلو ریکارډ</h3><div class="scroll"><table><thead><tr><th>ماشین</th><th>لیتر</th><th>لګښت</th><th>نېټه</th><th>حذف</th></tr></thead><tbody id="fl"></tbody></table></div></div>
+</section>
+<section id="repair" class="page">
+<div class="card"><h3>د ترمیم او پرزو ثبت</h3><form id="rf">
+<label>ماشین</label><select name="machine" class="machines" required></select>
+<label>نېټه</label><input name="date" type="date" required>
+<label>د ترمیم ډول</label><input name="type" placeholder="انجن، هیدرولیک پمپ..." required>
+<label>لګښت</label><input name="cost" type="number" min="0" step="any" required>
+<label>پیسې</label><select name="currency"><option value="USD">ډالر ($)</option><option value="AFN">افغانۍ</option></select>
+<button class="btn">ترمیم ثبت کړه</button></form></div>
+<div class="card"><h3>د ترمیم ریکارډ</h3><div class="scroll"><table><thead><tr><th>ماشین</th><th>ترمیم</th><th>لګښت</th><th>نېټه</th><th>حذف</th></tr></thead><tbody id="rl"></tbody></table></div></div>
+</section>
+<section id="report" class="page"><div class="card"><h3>📊 مالي راپور</h3>
+<h3>ډالر ($)</h3><p>ټول عاید: <b id="ui">0</b></p><p>د ډیزلو لګښت: <b id="uf">0</b></p><p>د ترمیم لګښت: <b id="ur">0</b></p><p>پاتې پیسې: <b id="up">0</b></p><hr>
+<h3>افغانۍ (AFN)</h3><p>ټول عاید: <b id="ai">0</b></p><p>د ډیزلو لګښت: <b id="af">0</b></p><p>د ترمیم لګښت: <b id="ar">0</b></p><p>پاتې پیسې: <b id="ap">0</b></p><p><small>ډالر او افغانۍ جلا حسابېږي.</small></p>
+</div></section>
+</main>
+<script>
+const keys=["machines","works","fuels","repairs"];
+function get(k){try{return JSON.parse(localStorage.getItem("machine_"+k)||"[]")}catch(e){return []}}
+function put(k,v){localStorage.setItem("machine_"+k,JSON.stringify(v))}
+function page(id,btn){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");render()}
+function fmt(n){return Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})}
+function del(k,i){if(confirm("دا معلومات حذف شي؟")){let a=get(k);a.splice(i,1);put(k,a);render()}}
+function rows(id,data,fields,key){let body=document.getElementById(id);body.innerHTML="";data.forEach((x,i)=>{let tr=document.createElement("tr");fields(x).forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.appendChild(td)});let td=document.createElement("td"),b=document.createElement("button");b.className="btn red";b.textContent="حذف";b.onclick=()=>del(key,i);td.appendChild(b);tr.appendChild(td);body.appendChild(tr)})}
+function total(arr,c){return arr.filter(x=>x.currency===c).reduce((s,x)=>s+Number(x.total??x.cost??0),0)}
+function render(){
+let m=get("machines"),w=get("works"),f=get("fuels"),r=get("repairs");
+document.getElementById("mc").textContent=m.length;document.getElementById("hh").textContent=fmt(w.reduce((s,x)=>s+Number(x.hours||0),0));
+document.getElementById("ud").textContent="$"+fmt(total(w,"USD"));document.getElementById("ad").textContent=fmt(total(w,"AFN"))+" AFN";
+document.querySelectorAll(".machines").forEach(sel=>{let old=sel.value;sel.innerHTML='<option value="">ماشین انتخاب کړه</option>';m.forEach(x=>{let o=document.createElement("option");o.value=x.id;o.textContent=x.name+" "+x.model;sel.appendChild(o)});sel.value=old});
+rows("ml",m,x=>[x.name,x.model,x.number],"machines");rows("wl",w,x=>[x.machine,x.date,x.hours,fmt(x.total)+" "+x.currency],"works");
+rows("fl",f,x=>[x.machine,x.liters+" L",fmt(x.cost)+" "+x.currency,x.date],"fuels");rows("rl",r,x=>[x.machine,x.type,fmt(x.cost)+" "+x.currency,x.date],"repairs");
+[["ui",total(w,"USD")],["uf",total(f,"USD")],["ur",total(r,"USD")],["up",total(w,"USD")-total(f,"USD")-total(r,"USD")],["ai",total(w,"AFN")],["af",total(f,"AFN")],["ar",total(r,"AFN")],["ap",total(w,"AFN")-total(f,"AFN")-total(r,"AFN")]].forEach(([id,v])=>document.getElementById(id).textContent=fmt(v));
+}
+function form(id,fn){document.getElementById(id).onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target).entries());let ok=fn(x);if(ok!==false){e.target.reset();render()}}}
+form("mf",x=>{let a=get("machines");a.push({...x,id:Date.now().toString()});put("machines",a);alert("ماشین ثبت شو")});
+form("wf",x=>{let m=get("machines").find(z=>z.id===x.machine);if(!m){alert("ماشین انتخاب کړه");return false}
+let [sh,sm]=x.start.split(":").map(Number),[eh,em]=x.end.split(":").map(Number);let mins=eh*60+em-sh*60-sm;if(mins<0)mins+=1440;if(!mins){alert("وخت سم ولیکه");return false}
+x.machine=m.name;x.hours=+(mins/60).toFixed(2);x.total=x.hours*Number(x.rate);let a=get("works");a.push(x);put("works",a);alert("کار ثبت شو")});
+form("ff",x=>{let m=get("machines").find(z=>z.id===x.machine);if(!m){alert("ماشین انتخاب کړه");return false}x.machine=m.name;x.cost=Number(x.liters)*Number(x.price);let a=get("fuels");a.push(x);put("fuels",a);alert("ډیزل ثبت شو")});
+form("rf",x=>{let m=get("machines").find(z=>z.id===x.machine);if(!m){alert("ماشین انتخاب کړه");return false}x.machine=m.name;x.cost=Number(x.cost);let a=get("repairs");a.push(x);put("repairs",a);alert("ترمیم ثبت شو")});
+function backup(){let data={};keys.forEach(k=>data[k]=get(k));let json=JSON.stringify(data,null,2);
+if(window.AndroidBridge&&AndroidBridge.saveBackup){AndroidBridge.saveBackup(json);return}
+let blob=new Blob([json],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="machine-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function restore(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);keys.forEach(k=>{if(Array.isArray(data[k]))put(k,data[k])});render();alert("معلومات بېرته داخل شول")}catch(err){alert("دا بیک‌اپ سم نه دی")}};reader.readAsText(file);e.target.value=""}
+render();
+</script>
+</body></html>
